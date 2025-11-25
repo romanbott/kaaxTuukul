@@ -27,3 +27,11 @@ maximo lst = acumula maxDos lst minBound
     maxDos x y
       | x > y = x
       | otherwise = y
+
+primero :: [a] -> Maybe a
+primero [] = Nothing
+primero (x : _) = Just x
+
+segundo :: [a] -> Maybe a
+segundo [] = Nothing
+segundo (_ : tl) = primero tl

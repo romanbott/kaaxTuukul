@@ -78,7 +78,9 @@ instance Show PropNode where
   show OpImpl = "→"
   show OpIIF = " ↔ "
 
-toTree :: P.Prop -> Tree PropNode
+type ASTProp = Tree PropNode
+
+toTree :: P.Prop -> ASTProp
 toTree prop = case prop of
   P.Var name -> Node (Variable name) []
   P.Cons b -> Node (Constant b) []
@@ -87,3 +89,36 @@ toTree prop = case prop of
   P.Or p q -> Node OpOr [toTree p, toTree q]
   P.Impl p q -> Node OpImpl [toTree p, toTree q]
   P.Syss p q -> Node OpIIF [toTree p, toTree q]
+
+eval :: P.Estado -> ASTProp -> Maybe Bool
+eval e (Node p chl) = case p of
+  Variable name -> Just (elem name e)
+  Constant val -> Just val
+  OpNot -> do
+    a <- primero chl
+    r <- eval e a
+    return (not r)
+  OpAnd -> do
+    prim <- primero chl
+    seg <- segundo chl
+    evPrim <- eval e prim
+    evSeg <- eval e seg
+    return (evPrim && evSeg)
+  OpOr -> do
+    prim <- primero chl
+    seg <- segundo chl
+    evPrim <- eval e prim
+    evSeg <- eval e seg
+    return (evPrim || evSeg)
+  OpImpl -> do
+    prim <- primero chl
+    seg <- segundo chl
+    evPrim <- eval e prim
+    evSeg <- eval e seg
+    return ((not evPrim) || evSeg)
+  OpIIF -> do
+    prim <- primero chl
+    seg <- segundo chl
+    evPrim <- eval e prim
+    evSeg <- eval e seg
+    return ((evPrim && evSeg) || ((not evPrim) && (not evSeg)))

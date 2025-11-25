@@ -84,6 +84,9 @@ q = P.Var "q"
 r :: P.Prop
 r = P.Var "r"
 
+formTt :: P.Prop
+formTt = P.Syss (P.Not (P.Or p q)) (P.And (P.Not p) (P.Not q))
+
 spec :: Spec
 spec = do
   describe "cantidadElementos" $ do
@@ -190,6 +193,38 @@ spec = do
       toTree (P.And p q) `shouldBe` Node (OpAnd) [Node (Variable "p") [], Node (Variable "q") []]
     it "convierte fórmula compleja" $ do
       toTree (P.Syss (P.And p (P.Impl q r)) (P.Not r)) `shouldBe` Node (OpIIF) [Node (OpAnd) [Node (Variable "p") [], Node (OpImpl) [Node (Variable "q") [], Node (Variable "r") []]], Node (OpNot) [Node (Variable "r") []]]
+
+  describe "eval" $ do
+    it "Falla en arbol mal formado" $ do
+      eval [] (Node OpNot []) `shouldBe` Nothing
+      eval [] (Node OpAnd [leaf (Variable "p")]) `shouldBe` Nothing
+
+    it "Evalua AST de variable" $ do
+      eval ["p"] (toTree p) `shouldBe` Just True
+
+    it "Evalua AST de Not" $ do
+      eval ["p"] (toTree (P.Not p)) `shouldBe` Just False
+      eval [] (toTree (P.Not p)) `shouldBe` Just True
+
+    it "Evalua AST de And" $ do
+      eval ["p"] (toTree (P.And p q)) `shouldBe` Just False
+      eval ["p", "q"] (toTree (P.And p q)) `shouldBe` Just True
+
+    it "Evalua AST de Or" $ do
+      eval ["p"] (toTree (P.Or p q)) `shouldBe` Just True
+      eval [] (toTree (P.Or p q)) `shouldBe` Just False
+
+    it "Evalua AST de Impl" $ do
+      eval ["p"] (toTree (P.Impl p q)) `shouldBe` Just False
+      eval [] (toTree (P.Impl p q)) `shouldBe` Just True
+
+    it "Evalua AST de Syss" $ do
+      eval ["p"] (toTree (P.Syss p q)) `shouldBe` Just False
+      eval [] (toTree (P.Syss p q)) `shouldBe` Just True
+      eval ["p", "q"] (toTree (P.Syss p q)) `shouldBe` Just True
+
+    it "Evalua AST de fórmula" $ do
+      eval ["p"] (toTree formTt) `shouldBe` Just True
 
 main :: IO ()
 main = hspecWith defaultConfig spec
