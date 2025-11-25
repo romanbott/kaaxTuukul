@@ -122,3 +122,24 @@ eval e (Node p chl) = case p of
     evPrim <- eval e prim
     evSeg <- eval e seg
     return ((evPrim && evSeg) || ((not evPrim) && (not evSeg)))
+
+toProp :: ASTProp -> Maybe P.Prop
+toProp (Node p chl) = case p of
+  Variable name -> Just (P.Var name)
+  Constant val -> Just (P.Cons val)
+  OpNot -> do
+    a <- primero chl
+    prop <- toProp a
+    return (P.Not prop)
+  OpAnd -> combineBinaryOp P.And chl
+  OpOr -> combineBinaryOp P.Or chl
+  OpImpl -> combineBinaryOp P.Impl chl
+  OpIIF -> combineBinaryOp P.Syss chl
+
+combineBinaryOp :: (P.Prop -> P.Prop -> P.Prop) -> [ASTProp] -> Maybe P.Prop
+combineBinaryOp constructor chl = do
+  prim <- primero chl
+  prop1 <- toProp prim
+  seg <- segundo chl
+  prop2 <- toProp seg
+  return (constructor prop1 prop2)

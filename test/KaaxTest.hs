@@ -226,5 +226,13 @@ spec = do
     it "Evalua AST de fórmula" $ do
       eval ["p"] (toTree formTt) `shouldBe` Just True
 
+  describe "toProp" $ do
+    it "Falla en arbol mal formado" $ do
+      toProp (Node OpNot []) `shouldBe` Nothing
+      toProp (Node OpAnd [leaf (Variable "p")]) `shouldBe` Nothing
+
+    it "es inverso a toTree" $ do
+      toProp (toTree (P.Syss (P.And p (P.Impl q r)) (P.Not r))) `shouldBe` Just (P.Syss (P.And p (P.Impl q r)) (P.Not r))
+
 main :: IO ()
 main = hspecWith defaultConfig spec
