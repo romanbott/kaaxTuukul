@@ -1,36 +1,13 @@
 module Kaax where
 
-mapea :: (a -> b) -> [a] -> [b]
-mapea _ [] = []
-mapea f (hd : tl) = f hd : mapea f tl
-
-filtraMapea :: (a -> Maybe b) -> [a] -> [b]
-filtraMapea _ [] = []
-filtraMapea f (hd : tl) = case f hd of
-  Just x -> x : filtraMapea f tl
-  Nothing -> filtraMapea f tl
-
-acumula :: (a -> b -> b) -> [a] -> b -> b
-acumula _ [] x = x
-acumula f (hd : tl) x = acumula f tl (f hd x)
-
-acumulaD :: (a -> b -> b) -> [a] -> b -> b
-acumulaD _ [] x = x
-acumulaD f (hd : tl) x = f hd (acumulaD f tl x)
-
-reversa :: [a] -> [a]
-reversa lst = acumula (:) lst []
-
-maximo :: [Int] -> Int
-maximo lst = acumula maxDos lst minBound
-  where
-    maxDos x y
-      | x > y = x
-      | otherwise = y
+import Utility.Helper
 
 data Tree a
   = Node a [Tree a]
-  deriving (Show, Eq)
+  deriving (Eq, Show)
+
+leaf :: a -> Tree a
+leaf x = Node x []
 
 cantidadElementos :: Tree a -> Int
 cantidadElementos n = cantidadElementosAc n 0
@@ -79,11 +56,3 @@ postorden (Node x chl) = acumula (++) (mapea postorden (reversa chl)) [x]
 
 sumaElementos :: (Num a) => Tree a -> a
 sumaElementos (Node x chl) = acumula (+) (mapea sumaElementos chl) x
-
--- busca (Node x []) y = x == y
--- busca (Node x (hd:tl)) = x == y or  (acumula (or) )
---
-
--- buscaAc :: (Eq a) => Tree a -> a -> Bool -> Bool
--- buscaAc _ _ True = True
--- buscaAc (Node x chl) y False = acumula buscaAc

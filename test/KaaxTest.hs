@@ -5,6 +5,7 @@ module Main (main) where
 import Kaax
 import Test.Hspec
 import Test.Hspec.Runner (defaultConfig, hspecWith)
+import Utility.Helper
 
 -- --- Definiciones de Nodos ---
 -- Usando 'Int' como valor genérico para las pruebas estructurales.
@@ -115,12 +116,12 @@ spec = do
       reversa [1, 2, 3] `shouldBe` [3, 2, 1]
 
   describe "filtraMapea" $ do
-    let isPositive f = if f > 0 then Just f else Nothing
-    it "filtra los números no positivos y conserva el orden" $ do
-      filtraMapea isPositive [0, 1, -1, 2] `shouldBe` [1, 2]
+    let isPositiveSumOne f = if f > 0 then Just (f + 1) else Nothing
+    it "filtra los números no positivos, suma uno y conserva el orden" $ do
+      filtraMapea isPositiveSumOne [0, 1, -1, 2] `shouldBe` [2, 3]
 
     it "devuelve una lista vacía cuando todos los elementos son filtrados" $ do
-      filtraMapea isPositive [0, -1, -5] `shouldBe` ([] :: [Int])
+      filtraMapea isPositiveSumOne [0, -1, -5] `shouldBe` ([] :: [Int])
 
   describe "espejo" $ do
     it "devuelve el nodo sin cambios para un nodo hoja simple (sin hijos que invertir)" $ do
@@ -169,7 +170,5 @@ spec = do
     it "devuelve la suma de todos los elementos en el árbol n4" $ do
       sumaElementos n4 `shouldBe` 33
 
--- The main function is required for the test executable
--- It runs the 'hspec' function with the defined 'spec'.
 main :: IO ()
 main = hspecWith defaultConfig spec
