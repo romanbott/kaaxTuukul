@@ -61,6 +61,7 @@ library
     -- Modules exported by the library.
     exposed-modules:  Kaax
                       Utility.Helper
+                      Propositions
 
     -- Modules included in this library but not exported.
     -- other-modules: Propositions

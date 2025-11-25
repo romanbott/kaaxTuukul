@@ -1,5 +1,6 @@
 module Kaax where
 
+import qualified Propositions as P
 import Utility.Helper
 
 data Tree a
@@ -56,3 +57,33 @@ postorden (Node x chl) = acumula (++) (mapea postorden (reversa chl)) [x]
 
 sumaElementos :: (Num a) => Tree a -> a
 sumaElementos (Node x chl) = acumula (+) (mapea sumaElementos chl) x
+
+data PropNode
+  = Variable String
+  | Constant Bool
+  | OpNot
+  | OpAnd
+  | OpOr
+  | OpImpl
+  | OpIIF
+  deriving (Eq)
+
+instance Show PropNode where
+  show (Constant True) = "Verdadero"
+  show (Constant False) = "Falso"
+  show (Variable p) = p
+  show OpNot = "¬"
+  show OpOr = "∨"
+  show OpAnd = "∧"
+  show OpImpl = "→"
+  show OpIIF = " ↔ "
+
+toTree :: P.Prop -> Tree PropNode
+toTree prop = case prop of
+  P.Var name -> Node (Variable name) []
+  P.Cons b -> Node (Constant b) []
+  P.Not p -> Node OpNot [toTree p]
+  P.And p q -> Node OpAnd [toTree p, toTree q]
+  P.Or p q -> Node OpOr [toTree p, toTree q]
+  P.Impl p q -> Node OpImpl [toTree p, toTree q]
+  P.Syss p q -> Node OpIIF [toTree p, toTree q]

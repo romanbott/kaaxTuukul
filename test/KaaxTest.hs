@@ -3,6 +3,7 @@
 module Main (main) where
 
 import Kaax
+import qualified Propositions as P
 import Test.Hspec
 import Test.Hspec.Runner (defaultConfig, hspecWith)
 import Utility.Helper
@@ -72,6 +73,16 @@ n4 =
       Node 7 [],
       Node 8 []
     ]
+
+-- Proposiciones
+p :: P.Prop
+p = P.Var "p"
+
+q :: P.Prop
+q = P.Var "q"
+
+r :: P.Prop
+r = P.Var "r"
 
 spec :: Spec
 spec = do
@@ -169,6 +180,16 @@ spec = do
       sumaElementos n3 `shouldBe` 6
     it "devuelve la suma de todos los elementos en el árbol n4" $ do
       sumaElementos n4 `shouldBe` 33
+
+  describe "toTree" $ do
+    it "convierte variables" $ do
+      toTree (P.Var "p") `shouldBe` Node (Variable "p") []
+    it "convierte constantes" $ do
+      toTree (P.Cons True) `shouldBe` Node (Constant True) []
+    it "convierte ands" $ do
+      toTree (P.And p q) `shouldBe` Node (OpAnd) [Node (Variable "p") [], Node (Variable "q") []]
+    it "convierte fórmula compleja" $ do
+      toTree (P.Syss (P.And p (P.Impl q r)) (P.Not r)) `shouldBe` Node (OpIIF) [Node (OpAnd) [Node (Variable "p") [], Node (OpImpl) [Node (Variable "q") [], Node (Variable "r") []]], Node (OpNot) [Node (Variable "r") []]]
 
 main :: IO ()
 main = hspecWith defaultConfig spec
